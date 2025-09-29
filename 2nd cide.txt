@@ -1,0 +1,2624 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JP Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background: oklch(0.05 0 0);
+            --foreground: oklch(0.98 0 0);
+            --card: oklch(0.08 0 0);
+            --card-foreground: oklch(0.98 0 0);
+            --primary: oklch(0.7 0.15 330);
+            --primary-foreground: oklch(0.98 0 0);
+            --secondary: oklch(0.15 0 0);
+            --secondary-foreground: oklch(0.98 0 0);
+            --muted: oklch(0.12 0 0);
+            --muted-foreground: oklch(0.65 0 0);
+            --accent: oklch(0.6 0.2 280);
+            --accent-foreground: oklch(0.98 0 0);
+            --border: oklch(0.18 0 0);
+            --radius: 0.75rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background);
+            color: var(--foreground);
+            min-height: 100vh;
+            line-height: 1.6;
+            /* Adding enhanced background with subtle gradient and texture */
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a1a 50%, #0a0a0a 100%);
+            position: relative;
+        }
+
+        /* Adding subtle background pattern for visual depth */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(255, 107, 157, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(138, 43, 226, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Header Styles */
+        .header {
+            background-color: rgba(10, 10, 10, 0.8);
+            /* Adding backdrop blur and subtle border */
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 107, 157, 0.2);
+            padding: 1rem 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 4rem;
+        }
+
+        .logo {
+            width: 56px;
+            height: 56px;
+            /* Enhanced gradient design for JRD logo */
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            /* Added subtle border and shadow for more professional look */
+            border: 2px solid rgba(255,255,255,0.1);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Making navigation always visible on desktop and tablet */
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav a {
+            color: var(--muted-foreground);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            color: var(--primary);
+        }
+
+        /* Making CTA button always visible on desktop and tablet */
+        .cta-button {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: var(--primary-foreground);
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .cta-button:hover {
+            transform: scale(1.05);
+            opacity: 0.9;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--foreground);
+            padding: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .mobile-menu-btn:hover {
+            background-color: var(--muted);
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: var(--background);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .mobile-menu.active {
+            display: flex;
+        }
+
+        .mobile-menu a {
+            color: var(--muted-foreground);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            padding: 0.5rem 0;
+            transition: color 0.3s ease;
+        }
+
+        .mobile-menu a:hover,
+        .mobile-menu a.active {
+            color: var(--primary);
+        }
+
+        .mobile-cta {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: var(--primary-foreground);
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        /* Hero Section Styles */
+        .hero-section {
+            padding: 4rem 0 6rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-direction: row;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #ff6b9d, #c44bd4, #8a2be2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-description {
+            font-size: 1.125rem;
+            color: var(--muted-foreground);
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .hero-description strong {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Hero Actions */
+        .hero-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            align-items: center;
+        }
+
+        .primary-btn, .secondary-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.875rem 2rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            min-width: 200px;
+            justify-content: center;
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 157, 0.3);
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 157, 0.4);
+        }
+
+        .secondary-btn {
+            background: transparent;
+            color: var(--foreground);
+            border: 2px solid var(--border);
+        }
+
+        .secondary-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Responsive adjustments */
+        @media (min-width: 640px) {
+            .hero-actions {
+                flex-direction: row;
+                justify-content: center;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .hero-title {
+                font-size: 3rem;
+                flex-wrap: nowrap;
+            }
+
+            .hero-description {
+                font-size: 1.25rem;
+            }
+
+            .primary-btn, .secondary-btn {
+                font-size: 1.125rem;
+                padding: 1rem 2.5rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .hero-title {
+                font-size: 4rem;
+            }
+        }
+
+        /* Updated About section styles for simple 2-column layout */
+        .about-section {
+            padding: 6rem 0;
+            position: relative;
+            background: linear-gradient(135deg, rgba(10, 10, 10, 0.9) 0%, rgba(26, 10, 26, 0.9) 50%, rgba(10, 10, 10, 0.9) 100%);
+        }
+
+        .about-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .about-image-column {
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Adding image container with hover effect for two images */
+        .image-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(255, 107, 157, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .image-container:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 30px 60px rgba(255, 107, 157, 0.4);
+        }
+
+        .profile-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .profile-image.hover-image {
+            opacity: 0;
+        }
+
+        .image-container:hover .profile-image.main-image {
+            opacity: 0;
+        }
+
+        .image-container:hover .profile-image.hover-image {
+            opacity: 1;
+        }
+
+        .about-text-column {
+            max-width: 600px;
+        }
+
+        .about-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            line-height: 1.2;
+        }
+
+        .about-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .about-description {
+            font-size: 1.125rem;
+            color: var(--muted-foreground);
+            line-height: 1.7;
+        }
+
+        .about-description strong {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Responsive design for About section */
+        @media (min-width: 768px) {
+            .about-content {
+                grid-template-columns: 1fr 1fr;
+                gap: 4rem;
+            }
+
+            .about-title {
+                font-size: 3rem;
+            }
+
+            .about-description {
+                font-size: 1.25rem;
+            }
+
+            /* Updating image container size for larger screens */
+            .image-container {
+                width: 350px;
+                height: 350px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .image-container {
+                width: 400px;
+                height: 400px;
+            }
+        }
+
+        /* Services Section Styles - Updated to match reference design */
+        .services-section {
+            /* Increased bottom padding from 1rem to 2rem (32px) to meet 20px minimum requirement */
+            padding: 2rem 0 2rem 0;
+            position: relative;
+            background: linear-gradient(135deg, rgba(26, 10, 26, 0.9) 0%, rgba(10, 10, 10, 0.9) 50%, rgba(26, 10, 26, 0.9) 100%);
+        }
+
+        .services-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .services-header {
+            text-align: center;
+            /* Reduced margin significantly to decrease spacing between header and cards */
+            margin-bottom: 1.5rem;
+        }
+
+        .services-header h2 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ff6b9d, #c44bd4, #8a2be2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Updated services grid to accommodate 6 cards with 3+2 layout and added animations */
+        .services-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            /* Reduced gap to create tighter spacing between cards */
+            gap: 1.5rem;
+            align-items: stretch;
+        }
+
+        /* Animation keyframes for sliding effects */
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Updated service cards to match reference design with background images */
+        .service-card {
+            position: relative;
+            border-radius: 20px;
+            /* Reduced padding to make cards more compact */
+            padding: 2rem 1.5rem;
+            text-align: left;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            /* Reduced min-height for more compact cards */
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(26, 10, 26, 0.9) 100%);
+            border: 1px solid rgba(255, 107, 157, 0.2);
+            /* Added animation properties */
+            opacity: 0;
+            animation-duration: 0.8s;
+            animation-fill-mode: forwards;
+            /* Adding cursor pointer for clickable cards */
+            cursor: pointer;
+        }
+
+        /* Animation delays for staggered effect */
+        .service-card:nth-child(1) {
+            animation: slideInLeft 0.8s ease-out 0.2s forwards;
+        }
+
+        .service-card:nth-child(2) {
+            animation: slideInUp 0.8s ease-out 0.4s forwards;
+        }
+
+        .service-card:nth-child(3) {
+            animation: slideInRight 0.8s ease-out 0.6s forwards;
+        }
+
+        .service-card:nth-child(4) {
+            animation: slideInLeft 0.8s ease-out 0.8s forwards;
+        }
+
+        .service-card:nth-child(5) {
+            animation: slideInRight 0.8s ease-out 1s forwards;
+        }
+
+        .service-card:nth-child(6) {
+            animation: slideInUp 0.8s ease-out 1.2s forwards;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.2;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+
+        .service-card:hover::before {
+            opacity: 0.4;
+        }
+
+        .service-card.develop::before {
+            background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/b4073ae822c46bc169e18a42f49bba08-nqGJrElpnktzKoOX116LQv6xl4nyH7.jpg');
+        }
+
+        .service-card.automate::before {
+            background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/49406f1fb7bf3769cb322f3ba2692732-it1wr8BKN78MiHWVQUH0hfQyDc9Oqn.jpg');
+        }
+
+        .service-card.analytics::before {
+            background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-LosGqfIEY0xGM62L48qg2V6R5XgAck.png');
+        }
+
+        .service-card.creative::before {
+            background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-KEMkL24TpdVXN5r46yKi1L7gXW8lO9.png');
+        }
+
+        /* Added coding service background */
+        .service-card.coding::before {
+            background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-PNqZnwxqOOhnZCbArVwKd4E4vG35fI.png');
+        }
+
+        /* Added lead generation service background */
+        .service-card.lead-gen::before {
+            background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-ZC8IWxz90XizNmzMMDgRyvER2KwqZ1.png');
+        }
+
+        /* Added onboarding service card styling */
+        .service-card.onboarding::before {
+            background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-training-onboarding.png');
+        }
+
+        /* Removed onboarding service card styling */
+        .service-card.crm::before {
+            background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/crm-analytics-bg.png');
+        }
+
+        .service-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.6) 0%, rgba(26, 10, 26, 0.7) 100%);
+            z-index: 2;
+        }
+
+        .service-card-content {
+            position: relative;
+            z-index: 3;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .service-category {
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+
+        .service-card.develop .service-category {
+            color: #8B5CF6;
+        }
+
+        .service-card.automate .service-category {
+            color: #10B981;
+        }
+
+        .service-card.analytics .service-category {
+            color: #F59E0B;
+        }
+
+        .service-card.creative .service-category {
+            color: #EF4444;
+        }
+
+        /* Added coding service category color */
+        .service-card.coding .service-category {
+            color: #06B6D4;
+        }
+
+        /* Added lead generation service category color */
+        .service-card.lead-gen .service-category {
+            color: #F97316;
+        }
+
+        /* Added onboarding service category color */
+        .service-card.onboarding .service-category {
+            color: #8B5CF6;
+        }
+
+        .service-card.crm .service-category {
+            color: #10B981;
+        }
+
+        .service-card h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            line-height: 1.3;
+            margin-bottom: 1rem;
+        }
+
+        .service-card p {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(255, 107, 157, 0.3);
+        }
+
+        /* Responsive grid layout for 6 services - 3 columns on top, 2 on bottom */
+        @media (min-width: 768px) {
+            .services-content {
+                grid-template-columns: 1fr 1fr;
+                /* Reduced gap for tighter spacing on tablet */
+                gap: 2rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .services-content {
+                display: grid;
+                /* Updated to accommodate 6 services in 3x2 grid */
+                grid-template-columns: repeat(3, 1fr);
+                grid-template-rows: auto auto;
+                /* Reduced gap for tighter spacing on desktop */
+                gap: 2rem;
+            }
+            
+            /* Updated positioning for 3x2 layout with 6 cards */
+            .service-card:nth-child(4) {
+                grid-column: 1 / 2;
+                grid-row: 2;
+            }
+            
+            .service-card:nth-child(5) {
+                grid-column: 2 / 3;
+                grid-row: 2;
+            }
+            
+            .service-card:nth-child(6) {
+                grid-column: 3 / 4;
+                grid-row: 2;
+            }
+            
+            .service-card h3 {
+                font-size: 1.75rem;
+            }
+            
+            .service-card p {
+                font-size: 1rem;
+            }
+        }
+
+        /* Adding testimonials section styles before tools section */
+        /* Testimonials Section Styles */
+        .testimonials-section {
+            padding: 80px 20px;
+            background: linear-gradient(135deg, rgba(10, 10, 26, 0.95) 0%, rgba(26, 10, 26, 0.95) 50%, rgba(10, 10, 26, 0.95) 100%);
+            overflow: hidden;
+        }
+
+        .testimonials-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .testimonials-header {
+            margin-bottom: 60px;
+        }
+
+        .testimonials-title {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff6b9d, #c44bd4, #8a2be2);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 4s ease-in-out infinite;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .testimonials-description {
+            font-size: 1.2rem;
+            color: var(--muted-foreground);
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .testimonials-slider {
+            width: 100%;
+            overflow: hidden;
+            mask: linear-gradient(90deg, transparent, white 10%, white 90%, transparent);
+            -webkit-mask: linear-gradient(90deg, transparent, white 10%, white 90%, transparent);
+        }
+
+        .testimonials-track {
+            display: flex;
+            animation: slideTestimonials 25s linear infinite;
+            width: calc(200% + 60px);
+        }
+
+        .testimonial-card {
+            flex: 0 0 400px;
+            margin: 0 30px;
+            padding: 40px 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .testimonial-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .testimonial-quote {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #ffffff;
+            margin-bottom: 25px;
+            font-style: italic;
+            position: relative;
+        }
+
+        .testimonial-quote::before {
+            content: '"';
+            font-size: 4rem;
+            color: #ff6b9d;
+            position: absolute;
+            top: -20px;
+            left: -10px;
+            font-family: serif;
+            opacity: 0.3;
+        }
+
+        .testimonial-author {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ff6b9d;
+            margin-bottom: 5px;
+        }
+
+        .testimonial-role {
+            font-size: 0.9rem;
+            color: var(--muted-foreground);
+        }
+
+        @keyframes slideTestimonials {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .testimonials-title {
+                font-size: 2rem;
+            }
+            
+            .testimonial-card {
+                flex: 0 0 300px;
+                margin: 0 15px;
+                padding: 30px 20px;
+            }
+            
+            .testimonials-description {
+                font-size: 1rem;
+            }
+        }
+
+        /* Tools Section Styles */
+        .tools-section {
+            padding: 80px 20px;
+            /* Updated background to match branding colors */
+            background: linear-gradient(135deg, rgba(26, 10, 26, 0.9) 0%, rgba(10, 10, 10, 0.9) 50%, rgba(26, 10, 26, 0.9) 100%);
+            overflow: hidden;
+        }
+
+        .tools-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .tools-header {
+            margin-bottom: 60px;
+        }
+
+        .tools-title {
+            font-size: 3rem;
+            font-weight: 700;
+            /* Updated gradient to match main branding colors */
+            background: linear-gradient(135deg, #ff6b9d, #c44bd4, #8a2be2);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 4s ease-in-out infinite;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .tools-description {
+            font-size: 1.2rem;
+            /* Updated text color to match site's muted foreground */
+            color: var(--muted-foreground);
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .tools-slider {
+            width: 100%;
+            overflow: hidden;
+            mask: linear-gradient(90deg, transparent, white 20%, white 80%, transparent);
+            -webkit-mask: linear-gradient(90deg, transparent, white 20%, white 80%, transparent);
+        }
+
+        .tools-track {
+            display: flex;
+            animation: slide 20s linear infinite;
+            width: calc(200% + 40px);
+        }
+
+        .tool-logo {
+            flex: 0 0 200px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .tool-logo:hover {
+            transform: translateY(-5px);
+        }
+
+        .tool-logo img {
+            max-width: 120px;
+            max-height: 50px;
+            object-fit: contain;
+            filter: brightness(0.9);
+            transition: filter 0.3s ease;
+        }
+
+        .tool-logo:hover img {
+            filter: brightness(1.1);
+        }
+
+        @keyframes slide {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .tools-title {
+                font-size: 2rem;
+            }
+            
+            .tools-description {
+                font-size: 1rem;
+            }
+            
+            .tool-logo {
+                flex: 0 0 150px;
+                height: 60px;
+                margin: 0 10px;
+            }
+            
+            .tool-logo img {
+                max-width: 90px;
+                max-height: 40px;
+            }
+        }
+
+        /* Adding sample sections for each service - Updated to match reference designs */
+        .samples-section {
+            padding: 6rem 0;
+            position: relative;
+            /* Adding dark background with opacity overlay like reference designs */
+            background: linear-gradient(135deg, rgba(10, 10, 10, 0.95) 0%, rgba(26, 10, 26, 0.95) 50%, rgba(10, 10, 10, 0.95) 100%);
+            display: none;
+            /* Adding background image with dark overlay */
+            background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-jJakM7gKSuWi08yhkvE2Epk681fwLX.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        /* Adding dark overlay for better text readability */
+        .samples-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1;
+        }
+
+        .samples-section.active {
+            display: block;
+        }
+
+        .samples-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            /* Adding relative positioning for z-index */
+            position: relative;
+            z-index: 2;
+        }
+
+        .samples-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .samples-header h2 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            /* Making text white for better contrast on dark background */
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .samples-header p {
+            font-size: 1.125rem;
+            /* Making description text lighter for better readability */
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 600px;
+            margin: 0 auto;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* Updated samples sections to match reference portfolio design with 3-column layout */
+        .samples-section {
+            padding: 6rem 0;
+            position: relative;
+            /* Adding dark background with opacity overlay like reference designs */
+            background: linear-gradient(135deg, rgba(10, 10, 10, 0.95) 0%, rgba(26, 10, 26, 0.95) 50%, rgba(10, 10, 10, 0.95) 100%);
+            display: none;
+        }
+
+        .samples-section.active {
+            display: block;
+        }
+
+        .samples-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .samples-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .samples-header h2 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .samples-header p {
+            font-size: 1.125rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 600px;
+            margin: 0 auto;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* Updated samples grid to match reference portfolio layout */
+        .samples-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        /* Updated sample cards to match reference portfolio design */
+        .sample-card {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sample-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(255, 107, 157, 0.3);
+            border-color: rgba(255, 107, 157, 0.3);
+        }
+
+        /* Updated sample image to fill most of the card like reference */
+        .sample-image {
+            width: 100%;
+            height: 300px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sample-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: 1;
+        }
+
+        /* Updated sample content area to match reference design */
+        .sample-content {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.95);
+        }
+
+        .sample-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: white;
+            margin: 0;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* Responsive grid layout to match reference 3-column design */
+        @media (min-width: 768px) {
+            .samples-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 2.5rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .samples-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 3rem;
+            }
+            
+            .sample-card {
+                height: 450px;
+            }
+            
+            .sample-image {
+                height: 350px;
+            }
+        }
+
+        .samples-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .sample-card {
+            /* Updated card styling to match professional reference designs */
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .sample-card:hover {
+            transform: translateY(-5px);
+            /* Enhanced hover effect with better shadow */
+            box-shadow: 0 20px 40px rgba(255, 107, 157, 0.2);
+            border-color: rgba(255, 107, 157, 0.3);
+        }
+
+        .sample-card h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .sample-card p {
+            /* Better text color for readability on dark background */
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Updated sample image styling to use actual sample images */
+        .sample-image {
+            width: 100%;
+            height: 200px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Adding dark overlay to sample images for text readability */
+        .sample-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1;
+        }
+
+        .sample-image span {
+            position: relative;
+            z-index: 2;
+            font-weight: 600;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        /* Adding specific background images for different sample types */
+        .develop-samples .sample-image:nth-child(1) {
+            background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-5xqA2tktBeYeBIgJual8JXkEIymYw3.png');
+        }
+
+        .develop-samples .sample-image:nth-child(2) {
+            background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-Sy3r47wHXfKjQ0ndVhKOHyWfnb5iLE.png');
+        }
+
+        .develop-samples .sample-image:nth-child(3) {
+            background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-eHpPrJQGmifa9sLTR7hQ8GxdAKYN8u.png');
+        }
+
+        .automate-samples .sample-image:nth-child(1) {
+            background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-bQE6yz5Y9yRJ3quDx5x2qbT8Ebdn2A.png');
+        }
+
+        .automate-samples .sample-image:nth-child(2) {
+            background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-3eHkNR5d9Gnc7x4QICZUzf0rYk10qA.png');
+        }
+
+        .automate-samples .sample-image:nth-child(3) {
+            background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-z4nhq1nX7mDYu8gRbmZdQaruLatMFs.png');
+        }
+
+        .analytics-samples .sample-image:nth-child(1) {
+            background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-XNO7Qp1q4CggBcof9l5rVn8QWi1X8Z.png');
+        }
+
+        .analytics-samples .sample-image:nth-child(2) {
+            background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-GdRVVLTSDQgyL4fXdYq2INR3ZhjtUt.png');
+        }
+
+        .analytics-samples .sample-image:nth-child(3) {
+            background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-7XWhMW9pazblausc3JEPB7OFD8wuI4.png');
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+            /* Adding relative positioning for z-index */
+            position: relative;
+            z-index: 3;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 157, 0.4);
+        }
+
+        /* Updated develop samples section to match reference design with 2-column layout and no boxes */
+        .samples-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem;
+        }
+
+        /* Updated sample cards to remove boxes and match reference clean design */
+        .sample-card {
+            position: relative;
+            border-radius: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: transparent;
+            border: none;
+            height: auto;
+            display: flex;
+            flex-direction: column;
+            box-shadow: none;
+            /* Adding animation properties */
+            opacity: 0;
+            transform: translateY(50px);
+            animation-duration: 0.8s;
+            animation-fill-mode: forwards;
+        }
+
+        /* Adding slide-in animations for sample cards */
+        .sample-card.animate-in {
+            animation: slideInUp 0.8s ease-out forwards;
+        }
+
+        .sample-card.animate-left {
+            animation: slideInLeft 0.8s ease-out forwards;
+        }
+
+        .sample-card.animate-right {
+            animation: slideInRight 0.8s ease-out forwards;
+        }
+
+        .sample-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Updated sample image to be larger and match reference proportions */
+        .sample-image {
+            width: 100%;
+            height: 300px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+        }
+
+        /* Updated sample content to match reference clean title style */
+        .sample-content {
+            padding: 1.5rem 0;
+            flex: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            background: transparent;
+        }
+
+        .sample-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            margin: 0;
+            text-shadow: none;
+        }
+
+        /* Responsive grid layout - 2 columns on larger screens to match reference */
+        @media (min-width: 768px) {
+            .samples-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 4rem;
+            }
+            
+            .sample-image {
+                height: 350px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .samples-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 5rem;
+            }
+            
+            .sample-image {
+                height: 400px;
+            }
+            
+            .sample-title {
+                font-size: 1.75rem;
+            }
+        }
+
+        /* Adding contact section styles */
+        .contact-section {
+            padding: 4rem 0;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        }
+
+        .contact-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            text-align: center;
+        }
+
+        .contact-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .contact-header p {
+            font-size: 1.2rem;
+            color: #b0b0b0;
+            margin-bottom: 3rem;
+        }
+
+        .contact-content {
+            display: flex;
+            justify-content: center;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.1rem;
+            color: #e0e0e0;
+        }
+
+        .contact-item svg {
+            color: #00d4ff;
+        }
+
+        /* Adding hover effect for call button */
+        .contact-item:hover {
+            color: #00d4ff;
+            transform: translateY(-2px);
+        }
+
+        /* Adding smooth scrolling behavior */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        @media (max-width: 768px) {
+            .contact-header h2 {
+                font-size: 2rem;
+            }
+            
+            .contact-header p {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">JRD</div>
+
+            <nav class="nav">
+                <a href="#home" class="active">Home</a>
+                <a href="#services">Services</a>
+                <a href="#about">About</a>
+                <a href="#contact">Contact</a>
+            </nav>
+
+            <a href="https://web.whatsapp.com/......" target="_blank" rel="noopener noreferrer" class="cta-button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <!-- Updated icon to WhatsApp icon -->
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.108"/>
+                </svg>
+                <!-- Updated button text to MESSAGE ME ON WHATSAPP -->
+                MESSAGE ME ON WHATSAPP
+            </a>
+
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="4" x2="20" y1="6" y2="6"/>
+                    <line x1="4" x2="20" y1="12" y2="12"/>
+                    <line x1="4" x2="20" y1="18" y2="18"/>
+                </svg>
+            </button>
+
+            <div class="mobile-menu" id="mobileMenu">
+                <a href="#home" class="active">Home</a>
+                <a href="#services">Services</a>
+                <a href="#about">About</a>
+                <a href="#contact">Contact</a>
+                <!-- Updated mobile menu WhatsApp link -->
+                <a href="+639639420869." target="_blank" rel="noopener noreferrer" class="mobile-cta">MESSAGE ME ON WHATSAPP</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero-section" id="home">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    <span class="gradient-text">Smart Automation, Stunning Designs, and Scalable Growth</span>
+                </h1>
+                <p class="hero-description">
+                    I'm <strong>Jenny Rose</strong>, and I specialize in blending GoHighLevel expertise with creative digital marketing to help businesses work less and achieve more.
+                </p>
+                
+                <div class="hero-actions">
+                    <a href="#contact" class="primary-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 2L11 13"/>
+                            <path d="M22 2l-7 20-4-9-9-4z"/>
+                        </svg>
+                        Get To Know Me
+                    </a>
+                    <a href="https://drive.google.com/file/d/1qzWzjHHKv86Gf5Vdmox60H9Y_gO5aKtY/view" target="_blank" rel="noopener noreferrer" class="secondary-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polygon points="10,8 16,12 10,16 10,8"/>
+                        </svg>
+                        View My Resume
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="about-section" id="about">
+        <div class="about-container">
+            <div class="about-content">
+                <div class="about-image-column">
+                     <!-- Updated profile images to use the new provided professional headshots -->
+                    <div class="image-container">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Gemini_Generated_Image_7xolnf7xolnf7xol-nDSadzokALcuWntcaS1g4l2wOUq6Of.png" alt="Jenny Rose Damit - Professional" class="profile-image main-image">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-4yiTRjtaYTEk6yYzIXfrfjueaAQigv.png" alt="Jenny Rose Damit - Personal" class="profile-image hover-image">
+                    </div>
+                </div>
+                
+                <div class="about-text-column">
+                    <h2 class="about-title">
+                        <span class="gradient-text">About Me</span>
+                    </h2>
+                    <div class="about-info">
+                        <p class="about-description">
+                            I am <strong>Jenny Rose Damit</strong>, a GoHighLevel Specialist and Virtual Assistant with over 4 years of experience helping businesses achieve greater efficiency, stronger client engagement, and measurable growth.
+                        </p>
+                        <p class="about-description">
+                            By combining technical expertise with creative strategy, I ensure every project not only looks professional but also delivers real business impact. My focus is simple: to provide solutions that help clients work smarter, scale faster, and grow with consistency and confidence.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section Styles - Updated to match reference design -->
+    <section class="services-section" id="services">
+        <div class="services-container">
+            <div class="services-header">
+                <h2>
+                    SERVICES OFFER
+                </h2>
+            </div>
+            
+            <div class="services-content">
+                 
+                <div class="service-card develop">
+                    <div class="service-card-content">
+                        <div>
+                            <div class="service-category">DEVELOP</div>
+                            <h3>Building Fast, Functional, and Funnel-Ready Platforms</h3>
+                        </div>
+                        <p>Using GoHighLevel, WordPress, or Shopify, I develop high-converting landing pages, automated workflows, CRM solutions, email & SMS campaigns, and sales pipelines that are built to perform and drive results.</p>
+                    </div>
+                </div>
+                
+                 
+                <div class="service-card automate">
+                    <div class="service-card-content">
+                        <div>
+                            <div class="service-category">AUTOMATE</div>
+                            <h3>Smart Workflows That Save Time and Drive Growth</h3>
+                        </div>
+                        <p>I connect the dots, setting up automations in GHL, integrating your CRM, building lead nurturing sequences that convert, and streamlining your entire business process for maximum efficiency.</p>
+                    </div>
+                </div>
+
+                 
+                <div class="service-card analytics">
+                    <div class="service-card-content">
+                        <div>
+                            <div class="service-category">ANALYTICS & CRM</div>
+                            <h3>Data-Driven Business Intelligence</h3>
+                        </div>
+                        <p>Transform your business data into actionable insights with advanced CRM management, HubSpot optimization, pipeline tracking, analytics solutions, comprehensive training systems, and onboarding processes that guide strategic decision-making and ensure smooth team integration.</p>
+                    </div>
+                </div>
+
+                 
+                <div class="service-card creative">
+                    <div class="service-card-content">
+                        <div>
+                            <div class="service-category">CREATIVE & DESIGN</div>
+                            <h3>Visual Content That Converts</h3>
+                        </div>
+                        <p>Professional graphic design and creative content that captures attention and drives engagement across all platforms - from social media graphics to ads, banners, and complete branding visuals.</p>
+                    </div>
+                </div>
+
+                 
+                <div class="service-card coding">
+                    <div class="service-card-content">
+                        <div>
+                            <div class="service-category">CODING & DEVELOPMENT</div>
+                            <h3>Custom Solutions That Scale</h3>
+                        </div>
+                        <p>Advanced web development, custom integrations, API connections, and technical solutions that bring your vision to life with clean, efficient code and seamless functionality.</p>
+                    </div>
+                </div>
+
+                 
+                <div class="service-card lead-gen">
+                    <div class="service-card-content">
+                        <div>
+                            <div class="service-category">LEAD GENERATION & ADMIN</div>
+                            <h3>Strategic Growth & Administrative Excellence</h3>
+                        </div>
+                        <p>LinkedIn & Apollo lead sourcing, appointment scheduling, email & inbox management, and comprehensive administrative support that keeps your business running smoothly while driving new opportunities.</p>
+                    </div>
+                </div>
+
+                <!-- Removed onboarding service card -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Adding testimonials section before tools section -->
+    <section class="testimonials-section" id="testimonials">
+        <div class="testimonials-container">
+            <div class="testimonials-header">
+                <h2 class="testimonials-title">
+                    Client Success Stories
+                </h2>
+                <p class="testimonials-description">
+                    Don't just take my word for it. Here's what clients say about working with me and the results we've achieved together.
+                </p>
+            </div>
+            
+            <div class="testimonials-slider">
+                <div class="testimonials-track">
+                    <div class="testimonial-card">
+                        <div class="testimonial-quote">
+                            We couldn't have navigated this without Jenny. I appreciate her quick response and timely assistance in resolving my issue.
+                        </div>
+                        <div class="testimonial-author">Isiah Walker</div>
+                        <div class="testimonial-role">Business Owner</div>
+                    </div>
+                    
+                    <div class="testimonial-card">
+                        <div class="testimonial-quote">
+                            Jenny's persistence is unmatched. She truly is a bulldog when it comes to tackling complex problems and ensuring the job gets done right.
+                        </div>
+                        <div class="testimonial-author">Mike</div>
+                        <div class="testimonial-role">Project Manager</div>
+                    </div>
+                    
+                    <div class="testimonial-card">
+                        <div class="testimonial-quote">
+                            Jenny is the best. Her dedication delivered exceptional results.
+                        </div>
+                        <div class="testimonial-author">Bermaya Gracey</div>
+                        <div class="testimonial-role">Marketing Director</div>
+                    </div>
+                    
+                    <div class="testimonial-card">
+                        <div class="testimonial-quote">
+                            Working with Jenny transformed our entire digital presence. Her strategic approach and technical expertise exceeded all expectations.
+                        </div>
+                        <div class="testimonial-author">Sarah Chen</div>
+                        <div class="testimonial-role">CEO, TechStart Inc.</div>
+                    </div>
+                    
+                    <div class="testimonial-card">
+                        <div class="testimonial-quote">
+                            Jenny's automation solutions saved us 20+ hours per week. The ROI was immediate and the results speak for themselves.
+                        </div>
+                        <div class="testimonial-author">David Rodriguez</div>
+                        <div class="testimonial-role">Operations Manager</div>
+                    </div>
+                    
+                    <div class="testimonial-card">
+                        <div class="testimonial-quote">
+                            From concept to launch, Jenny delivered a flawless experience. Her attention to detail and creative vision are unmatched.
+                        </div>
+                        <div class="testimonial-author">Amanda Foster</div>
+                        <div class="testimonial-role">Creative Director</div>
+                    </div>
+                    
+                    <!-- Duplicate set for seamless loop -->
+                    <div class="testimonial-card">
+                        <div class="testimonial-quote">
+                            We couldn't have navigated this without Jenny. I appreciate her quick response and timely assistance in resolving my issue.
+                        </div>
+                        <div class="testimonial-author">Isiah Walker</div>
+                        <div class="testimonial-role">Business Owner</div>
+                    </div>
+                    
+                    <div class="testimonial-card">
+                        <div class="testimonial-quote">
+                            Jenny's persistence is unmatched. She truly is a bulldog when it comes to tackling complex problems and ensuring the job gets done right.
+                        </div>
+                        <div class="testimonial-author">Mike</div>
+                        <div class="testimonial-role">Project Manager</div>
+                    </div>
+                    
+                    <div class="testimonial-card">
+                        <div class="testimonial-quote">
+                            Jenny is the best. Her dedication delivered exceptional results.
+                        </div>
+                        <div class="testimonial-author">Bermaya Gracey</div>
+                        <div class="testimonial-role">Marketing Director</div>
+                    </div>
+                    
+                    <div class="testimonial-card">
+                        <div class="testimonial-quote">
+                            Working with Jenny transformed our entire digital presence. Her strategic approach and technical expertise exceeded all expectations.
+                        </div>
+                        <div class="testimonial-author">Sarah Chen</div>
+                        <div class="testimonial-role">CEO, TechStart Inc.</div>
+                    </div>
+                    
+                    <div class="testimonial-card">
+                        <div class="testimonial-quote">
+                            Jenny's automation solutions saved us 20+ hours per week. The ROI was immediate and the results speak for themselves.
+                        </div>
+                        <div class="testimonial-author">David Rodriguez</div>
+                        <div class="testimonial-role">Operations Manager</div>
+                    </div>
+                    
+                    <div class="testimonial-card">
+                        <div class="testimonial-quote">
+                            From concept to launch, Jenny delivered a flawless experience. Her attention to detail and creative vision are unmatched.
+                        </div>
+                        <div class="testimonial-author">Amanda Foster</div>
+                        <div class="testimonial-role">Creative Director</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Adding new tools section after services section -->
+    <section class="tools-section" id="tools">
+        <div class="tools-container">
+            <div class="tools-header">
+                <h2 class="tools-title">
+                    Smart Tools, Seamless Builds.<br>
+                    Scalable Results.
+                </h2>
+                <p class="tools-description">
+                    From strategy to execution, I use the right digital tools to streamline your workflows, simplify development, and create systems built to grow with your business.
+                </p>
+            </div>
+            
+            <div class="tools-slider">
+                <div class="tools-track">
+                    <div class="tool-logo">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-r0mHJbB27J4K1EzPY0FxUTtfcQEvyF.png" alt="Adobe Photoshop">
+                    </div>
+                    <div class="tool-logo">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/images-rh38lRwHZxvevT1jHpKCilx6jgZRmu.jpg" alt="Canva">
+                    </div>
+                    <div class="tool-logo">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-2clOXND3LnXd6uq46QdRZkBe8W3VL8.png" alt="Wix">
+                    </div>
+                    <div class="tool-logo">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-0WmZgqbZK9mKc4j69lhNPisxWTcz4q.png" alt="Discord">
+                    </div>
+                    <div class="tool-logo">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-CQDtUIRFqZk2TWYZxzuQxO2oc2VWyj.png" alt="WordPress">
+                    </div>
+                    <div class="tool-logo">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/download-mSX7d4SpURqggKjqzyctg2Xh7Ciesc.jpg" alt="VQ">
+                    </div>
+                    <div class="tool-logo">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-aETAai0hLCqc9YMODoYvzZ4dB6HTsq.png" alt="HighLevel">
+                    </div>
+                     
+                    <div class="tool-logo">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-r0mHJbB27J4K1EzPY0FxUTtfcQEvyF.png" alt="Adobe Photoshop">
+                    </div>
+                    <div class="tool-logo">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/images-rh38lRwHZxvevT1jHpKCilx6jgZRmu.jpg" alt="Canva">
+                    </div>
+                    <div class="tool-logo">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-2clOXND3LnXd6uq46QdRZkBe8W3VL8.png" alt="Wix">
+                    </div>
+                    <div class="tool-logo">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-0WmZgqbZK9mKc4j69lhNPisxWTcz4q.png" alt="Discord">
+                    </div>
+                    <div class="tool-logo">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-CQDtUIRFqZk2TWYZxzuQxO2oc2VWyj.png" alt="WordPress">
+                    </div>
+                    <div class="tool-logo">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/download-mSX7d4SpURqggKjqzyctg2Xh7Ciesc.jpg" alt="VQ">
+                    </div>
+                    <div class="tool-logo">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-aETAai0hLCqc9YMODoYvzZ4dB6HTsq.png" alt="HighLevel">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="samples-section" id="develop-samples">
+        <div class="samples-container">
+            <a href="#services" class="back-button" onclick="showMainSections()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m12 19-7-7 7-7"/>
+                    <path d="M19 12H5"/>
+                </svg>
+                Back to Services
+            </a>
+            
+            <div class="samples-header">
+                <h2>Development Portfolio</h2>
+                <p>Professional websites and platforms built with GoHighLevel, WordPress, and Shopify</p>
+            </div>
+            
+            <div class="samples-grid">
+                 
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-gHk7P4NdUnx8vir5grYh59rs0nD9C2.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 1</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-Xs5uNKxM3w8iaAFSF0tphayJkMFOXM.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 2</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-qDfs9zeSHK2ngm9c0YAbbOnmwKWIcA.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 3</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-QmNtizczV8oAXfaaZGCMoHzZFMTTE8.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 4</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-jgu05okq9fezP9DTM2oPh29zHlbLoG.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 5</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-Pu0kf1JlzX4UlE200HXe7lK3utGfLD.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 6</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-JsqgOSDoWNIVZMrOjIi2QbeokUllVc.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 7</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-BIyvTfsG1LN8tKsuTBApBnTJkoBO5y.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 8</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-G60mO7OwHXEGGX5IwnZw6Y0ducXkFG.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 9</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-C7fEJMfm0DCrBiKciZerDVqAOQUfUf.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 10</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6BxmjkUCdM8QaBJPJKpRzZOkwallsa.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 11</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-IMaIP3RiJxnqhCI5u8ORuBFY4THtK3.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 12</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-WG7Hkqhau4Qm8PuetMwlNQzGOjG4jM.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 13</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-Ib14sOdV113zHOybsOY2OL44CWIK4m.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 14</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="samples-section" id="automate-samples">
+        <div class="samples-container">
+            <a href="#services" class="back-button" onclick="showMainSections()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m12 19-7-7 7-7"/>
+                    <path d="M19 12H5"/>
+                </svg>
+                Back to Services
+            </a>
+            
+            <div class="samples-header">
+                <h2>Automation Portfolio</h2>
+                <p>Smart workflows and automation systems that streamline business operations</p>
+            </div>
+            
+            <div class="samples-grid">
+                 
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-vgXceePz6pSjfmqid3rTU1Z4flabmE.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Workflow 1</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-VKM65GsC6VUNaSKm1bXGUDeH5sChbd.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Workflow 2</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot_58%20%281%29-fqToylS0OiBamIhgqS9wjntWzMyhS1.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Workflow 3</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-DRDtyyMEU7JukfGLs8rsAEcdETDUZL.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Workflow 4</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-jXYsWKLZlofHuuexopzclHnWWWzMRJ.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Workflow 5</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-TAXXGMqRCrUmInggf3NO1masfeIJt2.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Workflow 6</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-AYyDsABubdB59XM5SzRo4qlES1KebH.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Workflow 7</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Appt.%20Setting.PNG-dTbDZFXEBW7eVsvmVVOSsk50HGs8vU.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Workflow 8</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-pfWCYzqQOO1KLcx5uMtuPxvM0wfoXR.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Workflow 9</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-a4eWkiyc08oL4UKRp2b8WX7sl9TQVo.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Workflow 10</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Updated analytics section with CRM samples -->
+    <section class="samples-section" id="analytics-samples">
+        <div class="samples-container">
+            <a href="#services" class="back-button" onclick="showMainSections()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m12 19-7-7 7-7"/>
+                    <path d="M19 12H5"/>
+                </svg>
+                Back to Services
+            </a>
+            
+            <div class="samples-header">
+                <h2>Analytics, CRM & Training Portfolio</h2>
+                <p>Data-driven solutions, business intelligence systems, and comprehensive training programs</p>
+            </div>
+            
+            <div class="samples-grid">
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/aaa-EEdQVnn1CK8VjQ4F5XdKd2HYBJuiaT.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">CRM Sample 1</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/crmsww-yPYoJjmZqctw7mhLfh9Zz2JuOJ3RDT.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">CRM Sample 2</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/crms-plsGM0fFFWkTo55kezL66tp8p1oj06.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">CRM Sample 3</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/croms-0eD5UUsCyYKfZkaCVXp1hKoThMYF5Y.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">CRM Sample 4</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-training-onboarding.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Training & Onboarding System</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202025-09-28%20at%204.01.41%20AM-T99A1X3ui3jHZEd1PKmRRXKopACqsd.jpeg');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">CRM Sample 5</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Updated creative section with graphics samples -->
+    <section class="samples-section" id="creative-samples">
+        <div class="samples-container">
+            <a href="#services" class="back-button" onclick="showMainSections()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m12 19-7-7 7-7"/>
+                    <path d="M19 12H5"/>
+                </svg>
+                Back to Services
+            </a>
+            
+            <div class="samples-header">
+                <h2>Creative & Graphics Portfolio</h2>
+                <p>Visual content and design solutions that drive engagement</p>
+            </div>
+            
+            <div class="samples-grid">
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot_8-LmxQEBPvn4bm9SOvz1SnnpvO6SSZsE.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Graphics Sample 1</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot_9-dX1R0KWMhso8F1pAsSxtUOKhvKT9Ie.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Graphics Sample 2</h3>
+                    </div>
+                </div>
+                 
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-UCmx49cZYXcDboWMJVft06DFyis9Ep.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Graphics Sample 3</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-W4NMWZYKNRg4ndsu5dPmPkKah4wj0z.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Graphics Sample 4</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-kLP9I1CEcXpVpmcnVYqwgzYRhqhWWu.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Graphics Sample 5</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-soIg15OJmYTTtilSaxwkKmJgBsI5tg.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Graphics Sample 6</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-oPyVrr47CyYVKUkwrsYVkOKe4ARBKI.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Graphics Sample 7</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="samples-section" id="coding-samples">
+        <div class="samples-container">
+            <a href="#services" class="back-button" onclick="showMainSections()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m12 19-7-7 7-7"/>
+                    <path d="M19 12H5"/>
+                </svg>
+                Back to Services
+            </a>
+            
+            <div class="samples-header">
+                <h2>Coding Portfolio</h2>
+                <p>Custom coding solutions and technical implementations</p>
+            </div>
+            
+            <div class="samples-grid">
+                 
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot_3-txRjBtqISkZclxHbS2QQSo2ztByOUP.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Code Sample 1</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot_5-UXlCUm1fJ8J2PxXqrHegSmMntdyrZj.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Code Sample 2</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot_4-4YzUiiOCsqf3pxNQXw0IibyTMZYyEx.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Code Sample 3</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot_7-3Bil721VkGcCxglSKr5pNOjv8tVqJ3.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Code Sample 4</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot_6-KlNXbQzjpwiJIUxgfyDkHnB3fv4qEU.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Code Sample 5</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="samples-section" id="leadgen-samples">
+        <div class="samples-container">
+            <a href="#services" class="back-button" onclick="showMainSections()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m12 19-7-7 7-7"/>
+                    <path d="M19 12H5"/>
+                </svg>
+                Back to Services
+            </a>
+            
+            <div class="samples-header">
+                <h2>Lead Generation Portfolio</h2>
+                <p>Strategic growth and administrative excellence solutions</p>
+            </div>
+            
+            <div class="samples-grid">
+                 
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/1708357583-Pvp0RWAEIykBpqFmKU7bLyEAIUX8oN.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Lead Gen 1</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/leadq-koTfHolLtwEnTRaYD2F8B3MBfY1zCF.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Lead Gen 2</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/lead-g54LmAkpK0okQqGpiSkcFB6R6KWdjS.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Lead Gen 3</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/1708357583%20%281%29-8SvwDpCjyfiK3zZG5vQ03DXJZAy51p.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Lead Gen 4</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/leassds-RJJVuCRbEU1RyHuMxqzXlErJctJZQr.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Lead Gen 5</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/leads-hopw4v1fK6zxbqNHmNXYlaWlYoNnmL.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Lead Gen 6</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+    <section class="samples-section" id="website-samples">
+        <div class="samples-container">
+            <a href="#services" class="back-button" onclick="showMainSections()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m12 19-7-7 7-7"/>
+                    <path d="M19 12H5"/>
+                </svg>
+                Back to Services
+            </a>
+            
+            <div class="samples-header">
+                <h2>Website Samples</h2>
+                <p>Professional websites and platforms built with GoHighLevel, WordPress, and Shopify</p>
+            </div>
+            
+            <div class="samples-grid">
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-gHk7P4NdUnx8vir5grYh59rs0nD9C2.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 1</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-Xs5uNKxM3w8iaAFSF0tphayJkMFOXM.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 2</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-qDfs9zeSHK2ngm9c0YAbbOnmwKWIcA.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 3</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-QmNtizczV8oAXfaaZGCMoHzZFMTTE8.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 4</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-jgu05okq9fezP9DTM2oPh29zHlbLoG.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 5</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-Pu0kf1JlzX4UlE200HXe7lK3utGfLD.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 6</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-JsqgOSDoWNIVZMrOjIi2QbeokUllVc.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 7</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-BIyvTfsG1LN8tKsuTBApBnTJkoBO5y.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 8</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-G60mO7OwHXEGGX5IwnZw6Y0ducXkFG.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 9</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-C7fEJMfm0DCrBiKciZerDVqAOQUfUf.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 10</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6BxmjkUCdM8QaBJPJKpRzZOkwallsa.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 11</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-IMaIP3RiJxnqhCI5u8ORuBFY4THtK3.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 12</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-WG7Hkqhau4Qm8PuetMwlNQzGOjG4jM.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 13</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-Ib14sOdV113zHOybsOY2OL44CWIK4m.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website 14</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-jJakM7gKSuWi08yhkvE2Epk681fwLX.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website Design 01</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-5xqA2tktBeYeBIgJual8JXkEIymYw3.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website Design 02</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-eHpPrJQGmifa9sLTR7hQ8GxdAKYN8u.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website Design 03</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-bQE6yz5Y9yRJ3quDx5x2qbT8Ebdn2A.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website Design 04</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-Sy3r47wHXfKjQ0ndVhKOHyWfnb5iLE.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website Design 05</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-3eHkNR5d9Gnc7x4QICZUzf0rYk10qA.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website Design 06</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-z4nhq1nX7mDYu8gRbmZdQaruLatMFs.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website Design 07</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-GdRVVLTSDQgyL4fXdYq2INR3ZhjtUt.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website Design 08</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-XNO7Qp1q4CggBcof9l5rVn8QWi1X8Z.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website Design 09</h3>
+                    </div>
+                </div>
+                <div class="sample-card">
+                    <div class="sample-image" style="background-image: url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-7XWhMW9pazblausc3JEPB7OFD8wuI4.png');"></div>
+                    <div class="sample-content">
+                        <h3 class="sample-title">Website Design 10</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact-section" id="contact">
+        <div class="contact-container">
+            <div class="contact-header">
+                <h2>
+                    <span class="gradient-text">BEST WAY TO REACH ME OUT</span>
+                </h2>
+                <p>Ready to transform your business? Let's discuss how I can help you achieve your goals.</p>
+            </div>
+            
+            <div class="contact-content">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                            <polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                        <span>jennyyecyec1@gmail.com</span>
+                    </div>
+                  
+                
+                    <!-- CHANGE: Adding call button with phone number -->
+                    <a href="tel:+639639420869" class="contact-item" style="text-decoration: none; color: inherit; transition: all 0.3s ease;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                        </svg>
+                        <span>Call Me: +639639420869</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('active');
+        }
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+            
+            if (!mobileMenu.contains(event.target) && !mobileMenuBtn.contains(event.target)) {
+                mobileMenu.classList.remove('active');
+            }
+        });
+
+        function initializeAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, index) => {
+                    if (entry.isIntersecting) {
+                        const card = entry.target;
+                        const cardIndex = Array.from(card.parentNode.children).indexOf(card);
+                        
+                        // Add staggered delay based on card position
+                        setTimeout(() => {
+                            // Alternate animation directions for visual interest
+                            if (cardIndex % 3 === 0) {
+                                card.classList.add('animate-left');
+                            } else if (cardIndex % 3 === 1) {
+                                card.classList.add('animate-in');
+                            } else {
+                                card.classList.add('animate-right');
+                            }
+                        }, cardIndex * 100); // 100ms delay between each card
+                        
+                        observer.unobserve(card);
+                    }
+                });
+            }, observerOptions);
+
+            // Observe all sample cards
+            const sampleCards = document.querySelectorAll('.sample-card');
+            sampleCards.forEach(card => {
+                observer.observe(card);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const serviceCards = document.querySelectorAll('.service-card');
+            
+            serviceCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const serviceType = this.classList[1]; // Get the service type class (develop, automate, etc.)
+                    showSamples(serviceType);
+                });
+            });
+
+            initializeAnimations();
+        });
+
+        function showSamples(serviceType) {
+            // Hide main sections
+            document.querySelector('.hero-section').style.display = 'none';
+            document.querySelector('.about-section').style.display = 'none';
+            document.querySelector('.tools-section').style.display = 'none';
+            document.querySelector('.services-section').style.display = 'none';
+            document.querySelector('.testimonials-section').style.display = 'none';
+            
+            // Hide all sample sections
+            const sampleSections = document.querySelectorAll('.samples-section');
+            sampleSections.forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show the specific sample section
+            let sampleId;
+            switch(serviceType) {
+                case 'develop':
+                    sampleId = 'develop-samples';
+                    break;
+                case 'automate':
+                    sampleId = 'automate-samples';
+                    break;
+                case 'analytics':
+                    sampleId = 'analytics-samples';
+                    break;
+                case 'creative':
+                    sampleId = 'creative-samples';
+                    break;
+                case 'coding':
+                    sampleId = 'coding-samples';
+                    break;
+                case 'lead-gen':
+                    sampleId = 'leadgen-samples';
+                    break;
+                case 'onboarding':
+                    sampleId = 'onboarding-samples';
+                    break;
+            }
+            
+            if (sampleId) {
+                document.getElementById(sampleId).classList.add('active');
+                // Scroll to top
+                window.scrollTo(0, 0);
+                
+                setTimeout(() => {
+                    const newSampleCards = document.querySelectorAll(`#${sampleId} .sample-card`);
+                    newSampleCards.forEach(card => {
+                        card.classList.remove('animate-in', 'animate-left', 'animate-right');
+                        card.style.opacity = '0';
+                        card.style.transform = 'translateY(50px)';
+                    });
+                    
+                    // Reinitialize animations for the new section
+                    initializeAnimations();
+                }, 100);
+            }
+        }
+
+        function showWebsiteSamples() {
+            // Hide main sections
+            document.querySelector('.hero-section').style.display = 'none';
+            document.querySelector('.about-section').style.display = 'none';
+            document.querySelector('.tools-section').style.display = 'none';
+            document.querySelector('.services-section').style.display = 'none';
+            document.querySelector('.testimonials-section').style.display = 'none';
+            
+            // Hide all sample sections
+            const sampleSections = document.querySelectorAll('.samples-section');
+            sampleSections.forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show website samples section
+            document.getElementById('website-samples').classList.add('active');
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function showMainSections() {
+            // Show main sections
+            document.querySelector('.hero-section').style.display = 'block';
+            document.querySelector('.about-section').style.display = 'block';
+            document.querySelector('.tools-section').style.display = 'block';
+            document.querySelector('.services-section').style.display = 'block';
+            document.querySelector('.testimonials-section').style.display = 'block';
+            
+            // Hide all sample sections
+            const sampleSections = document.querySelectorAll('.samples-section');
+            sampleSections.forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Scroll to services section
+            document.querySelector('.services-section').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
